@@ -512,6 +512,29 @@ button {
   }
 }
 
+@media (max-width: 480px) {
+  /* Brand + 4 nav links don't fit side by side; keep just the logo mark so the pill stays on screen. */
+  .hdr {
+    grid-template-columns: auto 1fr;
+  }
+  .hdr__stack {
+    padding: 5px;
+  }
+  .hdr__stack span {
+    display: none;
+  }
+  .hdr__mark {
+    position: static;
+    translate: none;
+  }
+  .pill {
+    justify-self: end;
+  }
+  .pill a {
+    padding: 7px 6px;
+  }
+}
+
 /* --- Scroll chip ------------------------------------------------------------- */
 
 .hud {
