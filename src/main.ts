@@ -232,14 +232,18 @@ function setupMotion({ lenis }: Stage) {
       Draggable.create(panels, {
         type: 'x,y',
         inertia: true,
-        edgeResistance: 0.9,
+        edgeResistance: 0.6,
         bounds: values,
         zIndexBoost: true,
         onPress: function (this: Draggable) {
-          gsap.to(this.target, { scale: 1.06, duration: 0.3, ease: 'back.out(3)' });
+          gsap.to(this.target, { scale: 1.1, duration: 0.4, ease: 'back.out(4)' });
+        },
+        // The box swings with the pull: tilt follows horizontal speed, then wobbles back on release.
+        onDrag: function (this: Draggable) {
+          gsap.to(this.target, { rotation: gsap.utils.clamp(-14, 14, this.deltaX * 1.2), duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
         },
         onRelease: function (this: Draggable) {
-          gsap.to(this.target, { scale: 1, duration: 0.9, ease: 'elastic.out(1, 0.45)' });
+          gsap.to(this.target, { scale: 1, rotation: 0, duration: 1.4, ease: 'elastic.out(1.1, 0.3)', overwrite: 'auto' });
         },
       });
     }
