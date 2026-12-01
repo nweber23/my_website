@@ -34,10 +34,12 @@ export class Halftone {
     if (reduced) this.cell = FINE;
 
     canvas.addEventListener('pointermove', (e) => {
-      const r = canvas.getBoundingClientRect();
-      this.lens.x = e.clientX - r.left;
-      this.lens.y = e.clientY - r.top;
-      this.lensTarget = Math.min(r.width, r.height) * 0.22;
+      // offsetX/Y are in the canvas's own (untransformed) space, so the panel's tilt and scale don't skew them.
+      // clientWidth is layout size, so the border is excluded and this.w/h match the drawing space.
+      const k = this.w / (canvas.clientWidth || 1);
+      this.lens.x = e.offsetX * k;
+      this.lens.y = e.offsetY * k;
+      this.lensTarget = Math.min(this.w, this.h) * 0.22;
       this.kick();
     });
     canvas.addEventListener('pointerleave', () => {
@@ -63,12 +65,13 @@ export class Halftone {
   }
 
   private resize() {
-    const r = this.canvas.getBoundingClientRect();
-    if (!r.width || !this.lum) return;
-    this.w = r.width;
-    this.h = r.height;
-    this.canvas.width = Math.round(r.width * this.dpr);
-    this.canvas.height = Math.round(r.height * this.dpr);
+    // Layout size, not getBoundingClientRect: the latter is the rotated/scaled bbox while the panel is tilted.
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!w || !this.lum) return;
+    this.w = w;
+    this.h = h;
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
     this.drawnCell = -1;
     this.draw();
   }
