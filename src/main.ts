@@ -431,10 +431,14 @@ function setupWall() {
     return e;
   };
   const N = Math.max(...texts.map((t) => t.length));
+  // A space (German "Neu bauen") is a narrow, face-less gap, not a full tile, so the row stays as wide as its letters.
+  const GAP = 0.4;
+  const isGap = (i: number, phase: number) => texts[phase]?.[i] === ' ';
+  const widthEm = (t: string[]) => t.reduce((w, c) => w + (c === ' ' ? GAP : 0.9) + 0.04, 0);
   words.forEach((w) => (w.style.display = 'none'));
   const reel = document.createElement('div');
   reel.className = 'reel';
-  reel.style.setProperty('--n', String(N));
+  reel.style.setProperty('--n', String(Math.max(...texts.map(widthEm)) / 0.94));
   const tiles = Array.from({ length: N }, (_, i) => {
     const tile = mk('tile');
     const face = mk('tile__face');
@@ -454,14 +458,16 @@ function setupWall() {
   stage.append(reel);
 
   const here = (i: number, phase: number) => texts[phase]?.[i] !== undefined;
+  // Width a tile takes in a phase: nothing if the word is shorter, a thin gap for a space, a full tile otherwise.
+  const wAt = (i: number, phase: number) => (!here(i, phase) ? 0 : isGap(i, phase) ? GAP : 0.9);
+  const shown = (i: number, phase: number) => here(i, phase) && !isGap(i, phase);
   const faces = tiles.map((t) => t.face);
   const r = gsap.utils.random;
-  const TW = '0.9em';
 
   // Tiles the first word does not use start collapsed.
   tiles.forEach(({ tile, face }, i) => {
-    if (!here(i, 0)) gsap.set(tile, { width: 0 });
-    if (!here(i, 0)) gsap.set(face, { scale: 0, opacity: 0 });
+    gsap.set(tile, { width: wAt(i, 0) + 'em' });
+    if (!shown(i, 0)) gsap.set(face, { scale: 0, opacity: 0 });
   });
 
   const T_BREAK = 2.0; // BUILD rolls into BREAK
@@ -470,7 +476,7 @@ function setupWall() {
 
   // Enter: the tiles rise into place one after another.
   tl.from(
-    tiles.filter((_, i) => here(i, 0)).map((t) => t.face),
+    tiles.filter((_, i) => shown(i, 0)).map((t) => t.face),
     { yPercent: 70, scale: 0.6, opacity: 0, rotation: () => r(-10, 10), duration: 1, stagger: 0.12, ease: 'power3.out' },
     0
   );
@@ -480,15 +486,10 @@ function setupWall() {
     tiles.forEach(({ tile, face, strip }, i) => {
       const delay = i * 0.07;
       tl.to(strip, { yPercent: -(100 / texts.length) * phase, duration: 1, ease: 'power2.inOut' }, at + delay);
-      const was = here(i, phase - 1);
-      const now = here(i, phase);
-      if (now && !was) {
-        tl.to(tile, { width: TW, duration: 0.9, ease: 'power2.inOut' }, at + delay);
-        tl.to(face, { scale: 1, opacity: 1, duration: 0.9, ease: 'power2.inOut' }, at + delay);
-      } else if (was && !now) {
-        tl.to(tile, { width: 0, duration: 0.9, ease: 'power2.inOut' }, at + delay);
-        tl.to(face, { scale: 0, opacity: 0, duration: 0.9, ease: 'power2.inOut' }, at + delay);
-      }
+      if (wAt(i, phase) !== wAt(i, phase - 1)) tl.to(tile, { width: wAt(i, phase) + 'em', duration: 0.9, ease: 'power2.inOut' }, at + delay);
+      const was = shown(i, phase - 1);
+      const now = shown(i, phase);
+      if (now !== was) tl.to(face, { scale: now ? 1 : 0, opacity: now ? 1 : 0, duration: 0.9, ease: 'power2.inOut' }, at + delay);
     });
   };
   roll(1, T_BREAK);
