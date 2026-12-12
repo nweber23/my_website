@@ -61,7 +61,7 @@
 
 .project__metrics {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 0 26px;
 }
 
@@ -178,7 +178,8 @@
 .project__metrics dd {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 32px;
+  font-size: clamp(20px, 6vw, 32px);
+  overflow-wrap: anywhere;
   text-transform: none;
   letter-spacing: -0.03em;
 }

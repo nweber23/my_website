@@ -85,7 +85,7 @@ body {
   margin: 0;
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(76px, 14vw, 210px);
+  font-size: clamp(52px, 14vw, 210px);
   line-height: 0.9;
   letter-spacing: -0.045em;
 }
@@ -134,7 +134,8 @@ body {
   margin: 0;
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(44px, 6.6vw, 100px);
+  font-size: clamp(36px, 6.6vw, 100px);
+  overflow-wrap: anywhere;
   line-height: 0.95;
   letter-spacing: -0.045em;
 }
@@ -277,6 +278,10 @@ h3.imprint__heading {
 }
 
 .imprint__block table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -286,6 +291,10 @@ h3.imprint__heading {
   overflow: hidden;
   background: var(--paper-50);
   font-size: 15px;
+}
+
+.imprint__block code {
+  overflow-wrap: anywhere;
 }
 
 .imprint__block th,
@@ -403,7 +412,8 @@ h3.imprint__heading {
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {
