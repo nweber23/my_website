@@ -100,10 +100,10 @@ The CPU intersection code in `pick.ts` must stay in step with the shader, since 
 Requires Node 20.19+ (22 recommended, see `.nvmrc`).
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check + production build into dist/
-npm run preview    # serve dist/
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm build      # type-check + production build into dist/
+pnpm preview    # serve dist/
 ```
 
 ## Deployment
