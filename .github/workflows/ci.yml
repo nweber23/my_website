@@ -13,6 +13,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build # type-check + production build
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build # type-check + production build
